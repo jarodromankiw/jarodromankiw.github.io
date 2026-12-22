@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New York Style Pizza</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .scaler-box {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border: 1px solid #d9dce0;
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    background: #fafafa;
+  }
+  .scaler-box label {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scaler-box input[type="number"] {
+    width: 72px;
+    padding: 6px 8px;
+    font-size: 15px;
+    border: 1px solid #c4c8ce;
+    border-radius: 6px;
+    font-family: inherit;
+  }
+  .scaler-summary {
+    font-size: 14px;
+    color: #555;
+    margin-left: auto;
+  }
+  .scaler-summary strong {
+    color: #111;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+   <h1>New York Style Pizza</h1>
+   <div class="large-text">Airy New York style pizza dough scaled by circumference and quantity. Baseline: 1 pizza at 16 inches (529 g dough ball). Bake at 700°F stone temp (30 mins full heat preheat).</div>
+   <div class="scaler-box">
+      <label>Diameter (in.) <input type="number" id="diameter" value="16" min="6" max="24" step="1"></label>
+      <label>Quantity <input type="number" id="qty" value="1" min="1" max="20" step="1"></label>
+      <div class="scaler-summary">Ball Size: <strong id="ball-size">529 g</strong> &nbsp;|&nbsp; Total: <strong id="total-weight">529 g</strong> &nbsp;|&nbsp; Scale: <strong id="scale-factor">1.00x</strong></div>
+    </div>
+</div>
+<div class="container">
+  <div class="column">
+    <h2>Ingredients</h2>
+    <ul class="ingredient-list">
+      <h4>Dough (<span id="ball-summary">529 g total</span>)</h4>
+        <li><span data-base="282.9" data-dec="1">282.9</span> g high-gluten flour (90%)</li>
+        <li><span data-base="6.8" data-dec="1">6.8</span> g vital wheat gluten</li>
+        <li><span data-base="28.3" data-dec="1">28.3</span> g sifted spelt or rye flour (10%)</li>
+        <li><span data-base="202.3" data-dec="1">202.3</span> g water (65%)</li>
+        <li><span data-base="9.3" data-dec="1">9.3</span> g salt (3.0%)</li>
+        <li><span data-base="1.8" data-dec="1">1.8</span> g instant yeast (0.5%)</li>
+        <li><span data-base="4.7" data-dec="1">4.7</span> g sugar (1.5%)</li>
+      <h4>Toppings (Per Pizza, Scaled)</h4>
+        <li><span data-base="244" data-dec="0">244</span> g sauce</li>
+        <li><span data-base="213" data-dec="0">213</span> g mozzarella</li>
+        <li><span data-base="12" data-dec="0">12</span> g pecorino</li>
+    </ul>
+  </div>
+  <div class="column">
+    <h2>Instructions</h2>
+    <ol class="instructions">
+      <h4>For the Dough</h4>
+      <li>In a large bowl, mix all flour and water. Cover the bowl and let the dough rest for 20 minutes to autolyse.</li>
+      <li>Add the salt, sugar, and yeast, and knead the dough until all ingredients are fully incorporated. Cover the dough again and let it rest for another 20 minutes (optional, but highly recommended—even 5 minutes helps).</li>
+      <li>Knead the dough for 5–7 minutes, then form it into a ball and place it back into the bowl.</li>
+      <li>Cover the bowl and allow the dough to rise until at least doubled (and up to tripled) in size. This should take about 1–3 hours at room temperature.</li>
+      <li>Divide the dough into the desired number of portions (<span id="ball-weight-step">529</span> g each), and form each into a very taut ball. Place each ball into a wide container lined with olive oil, then cover and transfer to the refrigerator. Allow the dough to ferment in the refrigerator for 2–3 days before using.</li>
+      <li><em>Note: If you would like to use the dough the same day, simply leave it at room temperature and it will be ready to bake in 2–3 more hours.</em></li>
+      <h4>To Bake</h4>
+      <li>Preheat oven for 30 minutes at full heat to reach a 700°F stone temperature.</li>
+    </ol>
+  </div>
+</div>
+<script>
+(function() {
+  const BASE_DIAMETER = 16;
+  const BASE_BALL = 529;
+  const diamEl = document.getElementById('diameter');
+  const qtyEl = document.getElementById('qty');
+  function update() {
+    const d = Math.max(1, parseFloat(diamEl.value) || BASE_DIAMETER);
+    const q = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+    const perBallFactor = d / BASE_DIAMETER;
+    const totalFactor = perBallFactor * q;
+    const ballG = Math.round(BASE_BALL * perBallFactor);
+    const totalG = Math.round(BASE_BALL * totalFactor);
+    document.getElementById('ball-size').textContent = ballG + ' g';
+    document.getElementById('total-weight').textContent = totalG + ' g';
+    document.getElementById('ball-summary').textContent = totalG + ' g total';
+    document.getElementById('ball-weight-step').textContent = ballG;
+    document.getElementById('scale-factor').textContent = totalFactor.toFixed(2) + 'x';
+    document.querySelectorAll('[data-base]').forEach(el => {
+      const base = parseFloat(el.dataset.base);
+      const dec = parseInt(el.dataset.dec, 10) || 0;
+      const val = base * totalFactor;
+      el.textContent = dec === 0 ? Math.round(val) : val.toFixed(dec);
+    });
+  }
+  diamEl.addEventListener('input', update);
+  qtyEl.addEventListener('input', update);
+})();
+</script>
+</body>
+</html>

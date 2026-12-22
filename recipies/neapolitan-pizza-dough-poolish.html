@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neapolitan Pizza Dough (Poolish - 3 Day)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .scaler-box {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border: 1px solid #d9dce0;
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    background: #fafafa;
+  }
+  .scaler-box label {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scaler-box input[type="number"] {
+    width: 72px;
+    padding: 6px 8px;
+    font-size: 15px;
+    border: 1px solid #c4c8ce;
+    border-radius: 6px;
+    font-family: inherit;
+  }
+  .scaler-summary {
+    font-size: 14px;
+    color: #555;
+    margin-left: auto;
+  }
+  .scaler-summary strong {
+    color: #111;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+   <h1>Neapolitan Pizza Dough (Poolish - 3 Day)</h1>
+   <div class="large-text">3-day Neapolitan dough with poolish preferment, scaled by pizza circumference and quantity. Baseline: 1 pizza at 14 inches (381 g dough ball).</div>
+   <div class="scaler-box">
+      <label>Diameter (in.) <input type="number" id="diameter" value="14" min="6" max="24" step="1"></label>
+      <label>Quantity <input type="number" id="qty" value="1" min="1" max="20" step="1"></label>
+      <div class="scaler-summary">Ball Size: <strong id="ball-size">381 g</strong> &nbsp;|&nbsp; Total: <strong id="total-weight">381 g</strong> &nbsp;|&nbsp; Scale: <strong id="scale-factor">1.00x</strong></div>
+    </div>
+</div>
+<div class="container">
+  <div class="column">
+    <h2>Ingredients</h2>
+    <ul class="ingredient-list">
+      <h4>Poolish</h4>
+        <li><span data-base="24" data-dec="0">24</span> g water</li>
+        <li><span data-base="0.24" data-dec="2">0.24</span> g instant dry yeast</li>
+        <li><span data-base="0.24" data-dec="2">0.24</span> g honey</li>
+        <li><span data-base="24" data-dec="0">24</span> g 00 flour</li>
+      <h4>Dough (<span id="ball-summary">381 g total</span>)</h4>
+        <li><span data-base="15" data-dec="0">15</span> g water for poolish</li>
+        <li><span data-base="45" data-dec="0">45</span> g preferment</li>
+        <li><span data-base="111" data-dec="0">111</span> g water for dough</li>
+        <li><span data-base="0" data-dec="0">0</span> g instant dry yeast</li>
+        <li><span data-base="202" data-dec="0">202</span> g 00 flour</li>
+        <li><span data-base="7" data-dec="1">7</span> g salt</li>
+    </ul>
+  </div>
+  <div class="column">
+    <h2>Instructions</h2>
+    <ol class="instructions">
+      <h4>For the Poolish &amp; Dough</h4>
+      <li>Mix the yeast with the water and honey to combine, then add to the flour and stir until there are no dry bits left.</li>
+      <li>Cover and place in the fridge for 16 hours.</li>
+      <li>Take <span id="pref-step">45</span> g of preferment and mix with <span id="pref-water-step">15</span> g of your water and set aside.</li>
+      <li>Add the remaining water to the mixer, add the yeast (if using) and mix to combine for 10 seconds.</li>
+      <li>Add the flour and mix on slow for 5 to 7 minutes until all the flour is combined.</li>
+      <li>Turn the mixer to high and slowly add the inoculated water bit by bit.</li>
+      <li>While the last of the inoculated water is being absorbed, add the salt and mix until combined—roughly 3 to 5 minutes.</li>
+      <li>The dough will look silky smooth and have a lot of strength.</li>
+      <li>Remove the dough from the mixer, smooth into a ball, and place into an oiled bowl. Cover and place in fridge for 1 hour.</li>
+      <li>Remove the dough from the fridge and divide into <span id="ball-weight-step">381</span> g pieces. Ball, place onto a tray, and cover.</li>
+      <li>Put the dough balls in the fridge for 24–48 hours.</li>
+      <li>Remove dough 3 hours before cooking.</li>
+    </ol>
+  </div>
+</div>
+<script>
+(function() {
+  const BASE_DIAMETER = 14;
+  const BASE_BALL = 381;
+  const diamEl = document.getElementById('diameter');
+  const qtyEl = document.getElementById('qty');
+  function update() {
+    const d = Math.max(1, parseFloat(diamEl.value) || BASE_DIAMETER);
+    const q = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+    const perBallFactor = d / BASE_DIAMETER;
+    const totalFactor = perBallFactor * q;
+    const ballG = Math.round(BASE_BALL * perBallFactor);
+    const totalG = Math.round(BASE_BALL * totalFactor);
+    document.getElementById('ball-size').textContent = ballG + ' g';
+    document.getElementById('total-weight').textContent = totalG + ' g';
+    document.getElementById('ball-summary').textContent = totalG + ' g total';
+    document.getElementById('ball-weight-step').textContent = ballG;
+    document.getElementById('pref-step').textContent = Math.round(45 * totalFactor);
+    document.getElementById('pref-water-step').textContent = Math.round(15 * totalFactor);
+    document.getElementById('scale-factor').textContent = totalFactor.toFixed(2) + 'x';
+    document.querySelectorAll('[data-base]').forEach(el => {
+      const base = parseFloat(el.dataset.base);
+      const dec = parseInt(el.dataset.dec, 10) || 0;
+      const val = base * totalFactor;
+      el.textContent = dec === 0 ? Math.round(val) : val.toFixed(dec);
+    });
+  }
+  diamEl.addEventListener('input', update);
+  qtyEl.addEventListener('input', update);
+})();
+</script>
+</body>
+</html>
